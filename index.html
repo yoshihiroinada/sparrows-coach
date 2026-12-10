@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>市川南スパローズ コーチ共有</title>
+<!-- ホーム画面に追加したときの表示（アイコン・名前・色） -->
+<meta name="theme-color" content="#1d5fc4">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="スパローズ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  /* 配色：白地に青を軸に、予定の種類と出欠の状態を色分け */
+  --bg:#ffffff; --surface:#ffffff; --text:#16202e; --sub:#5b6b80; --line:#d5deea;
+  --main:#1d5fc4; --main-ink:#1d5fc4; --on-main:#ffffff; --sel:#e7f0fd; --out:#eff4fb;
+  --danger:#c23030; --sun:#d03a3a; --sat:#2a6fc4; --field:#b7c3d4; --line-green:#06a84a;
+  --t1:#1d5fc4; --t2:#d03a3a; --t3:#69757f; --t4:#7a58c9;
+  --c-all:#1d5fc4; --c-am:#0f8a9d; --c-pm:#7a58c9; --c-maybe:#c98a10; --c-no:#d03a3a; --c-none:#aab4c2;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header{background:var(--main);color:#fff;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:17px;margin:0}
+header small{cursor:pointer;text-decoration:underline;white-space:nowrap}
+nav{display:flex;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:0 max(0px,env(safe-area-inset-right,0px)) 0 max(0px,env(safe-area-inset-left,0px))}
+nav button{flex:1;padding:12px 4px;border:0;background:none;font-size:14px;border-bottom:3px solid transparent;color:var(--sub);font-family:inherit}
+nav button.on{color:var(--main-ink);border-color:var(--main-ink);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.notice{background:var(--sel);border:1px dashed var(--main-ink);color:var(--main-ink);border-radius:8px;padding:6px 10px;font-size:12px;margin-bottom:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button{font-family:inherit}
+button.pri{background:var(--main);color:var(--on-main);border:0;border-radius:8px;padding:9px 14px;font-size:14px}
+button.sec{background:var(--surface);color:var(--main-ink);border:1px solid var(--main-ink);border-radius:8px;padding:7px 11px;font-size:13px}
+button.line,a.line{background:var(--line-green);color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:13px;text-decoration:none;display:inline-block}
+button.del{background:var(--surface);color:var(--danger);border:1px solid var(--danger);border-radius:8px;padding:9px 14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cal .h{text-align:center;font-size:12px;color:var(--sub);padding:2px 0}
+.cal .d{min-height:54px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px;font-size:12px;cursor:pointer;overflow:hidden;min-width:0}
+.cal .d.out{background:var(--out);opacity:.6}
+.cal .d.today{border-color:var(--main-ink);border-width:2px}
+.cal .d.sel{background:var(--sel)}
+.cal .d.sun .n{color:var(--sun)}.cal .d.sat .n{color:var(--sat)}
+.tag{display:block;font-size:10px;line-height:1.3;border-radius:3px;padding:0 2px;margin-top:1px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t練習{background:var(--t1)}.t試合{background:var(--t2)}.tその他{background:var(--t3)}
+.pill{display:inline-block;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px}
+.sum{font-size:13px;margin:6px 0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.att{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:var(--surface)}
+.att th,.att td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 4px;text-align:center}
+.att th{background:var(--out);font-weight:600}
+.att th.me{background:var(--sel);color:var(--main-ink)}
+.att th:first-child,.att td.ev{position:sticky;left:0;z-index:1}
+.att th:first-child{background:var(--out);z-index:2}
+.att td.ev{text-align:left;min-width:112px;background:var(--surface)}
+.att .cnt{background:var(--out);min-width:38px}
+.att td.cnt b{font-size:16px}
+.att td.ev small{display:block;color:var(--sub);font-size:11px}
+.att td.cell{font-weight:700;font-size:16px;min-width:42px;cursor:pointer}
+.att td.cell.me{background:var(--sel)}
+.att sup{font-size:9px;color:var(--sub);font-weight:400}
+.st-全日{color:var(--c-all)}.st-午前{color:var(--c-am)}.st-午後{color:var(--c-pm)}.st-未定{color:var(--c-maybe)}.st-欠席{color:var(--c-no)}.st-none{color:var(--c-none)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opt{border:1px solid var(--field);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 12px;font-size:14px}
+.opt.on{background:var(--main);color:#fff;border-color:var(--main)}
+.opt.memo{color:var(--main-ink);border-style:dashed}
+dialog{border:0;border-radius:12px;padding:16px;width:min(94vw,460px);background:var(--surface);color:var(--text);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;font-size:13px;color:var(--sub);margin:8px 0 2px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--field);border-radius:8px;font-size:15px;font-family:inherit;background:var(--surface);color:var(--text)}
+textarea{min-height:80px}
+.gate{max-width:360px;margin:16vh auto 0;padding:20px;text-align:center}
+.err{color:var(--danger);font-size:13px;min-height:18px}
+.muted{color:var(--sub);font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--main-ink);outline-offset:2px}
+.att td.ev{cursor:pointer}
+.whos{display:grid;gap:2px;font-size:13px;margin-top:6px;max-height:30vh;overflow:auto}
+.mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mini .h{text-align:center;font-size:11px;color:var(--sub)}
+.mc{padding:9px 0;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font-size:14px}
+.mc.on{background:var(--main);color:#fff;border-color:var(--main)}
+.mc.src{background:var(--out);color:var(--sub)}
+label.filebtn{display:inline-block;margin:0;font-size:13px;color:var(--main-ink);border:1px solid var(--main-ink);border-radius:8px;padding:7px 11px;background:var(--surface);cursor:pointer}
+dialog.wide{width:min(96vw,720px)}
+.imp td{text-align:left;font-size:12px}
+.imp tr.dup td{opacity:.55}
+.imp tr.err td:last-child{color:var(--danger)}
+button:disabled{opacity:.45}
+
+:root{--ba:#e7f0fd;--bb:#e1f3f4;--bc:#efe9fb}
+.plans{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.plans button{flex:0 0 auto;border:1px solid var(--field);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;text-align:left;line-height:1.35}
+.plans button.on{background:var(--main);color:#fff;border-color:var(--main)}
+.plans button.on small{color:#fff}
+.tt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:var(--surface);table-layout:fixed}
+.tt th,.tt td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 4px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+.tt th{background:var(--out);font-weight:600}
+.tt th.tm,.tt td.tm{width:54px;color:var(--sub);font-size:12px;background:var(--out)}
+.tt td.blank{color:var(--field);cursor:pointer;height:30px}
+.tt td.blk{cursor:pointer;font-weight:600;border-left:4px solid var(--main)}
+.tt td.blk small{display:block;font-weight:400;color:var(--sub);font-size:11px}
+.tt td.blk.one small{display:inline;margin-left:4px}
+.tt td.k0{background:var(--ba);border-left-color:var(--c-all)}
+.tt td.k1{background:var(--bb);border-left-color:var(--c-am)}
+.tt td.k2{background:var(--bc);border-left-color:var(--c-pm)}
+.tt th.hc,.tt td.hc{width:74px}
+.tt td.hc{background:var(--out);font-size:12px;line-height:1.35}
+.tt td.hc b{display:block;font-size:16px;color:var(--main-ink)}
+.tt td.hc small{display:block;color:var(--sub);font-size:11px}
+.grp{font-size:12px;color:var(--sub);margin-top:8px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chipb{border:1px solid var(--field);background:var(--surface);color:var(--text);border-radius:16px;padding:7px 12px;font-size:13px}
+.chipb.recent{border-color:var(--main-ink);color:var(--main-ink)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore, collection, onSnapshot, addDoc, setDoc, doc, deleteDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ===== ここだけ自分用に書き換えます ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDN1BRFgx61Ekf2C7iDi3FmXscYYM4R9f4",
+  authDomain: "sparrows-d9a93.firebaseapp.com",
+  projectId: "sparrows-d9a93",
+  storageBucket: "sparrows-d9a93.firebasestorage.app",
+  messagingSenderId: "5578343953",
+  appId: "1:5578343953:web:0fc9e6b69b07ad675353b0"
+};
+const SHARED_EMAIL = "coach@sparrows.example.com";
+const TEAM_NAME = "市川南スパローズ";
+/* ======================================== */
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const WD = ["日","月","火","水","木","金","土"];
+const TYPES = ["練習","試合","その他"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmt = ds => { const d = new Date(ds + "T00:00:00"); return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`; };
+const today = ymd(new Date());
+
+/* 出欠の選択肢。午前だけ・午後だけの参加に対応 */
+/* 予定の補足：試合なら対戦相手・試合名（旧データのタイトルも拾う） */
+function evSub(e) { return e.vs || (e.title && e.title !== e.type ? e.title : ""); }
+
+const STATS = ["全日", "午前", "午後", "未定", "欠席"];
+const LEGACY = {"○": "全日", "△": "未定", "×": "欠席"};
+function normAtt(e) {
+  const out = {};
+  Object.entries(e.att || {}).forEach(([n, v]) => {
+    out[n] = typeof v === "string" ? {s: LEGACY[v] || v, n: ""} : {s: v.s || "", n: v.n || ""};
+  });
+  return out;
+}
+function counts(e) {
+  let all = 0, am = 0, pm = 0, maybe = 0;
+  Object.values(normAtt(e)).forEach(v => {
+    if (v.s === "全日") all++; else if (v.s === "午前") am++; else if (v.s === "午後") pm++; else if (v.s === "未定") maybe++;
+  });
+  return {am: all + am, pm: all + pm, maybe};
+}
+function sumLine(e) {
+  const c = counts(e);
+  return `午前 <b>${c.am}</b>人 ／ 午後 <b>${c.pm}</b>人` + (c.maybe ? ` ／ 未定 ${c.maybe}人` : "");
+}
+
+let events = [];
+let tab = "team";
+let cur = new Date(); cur.setDate(1);
+let sel = today;
+let unsubs = [];
+let myName = localStorage.getItem("myName") || "";
+
+/* ---------- ログイン（合言葉） ---------- */
+function renderGate(msg = "") {
+  $("#app").innerHTML = `
+    <div class="gate card">
+      <h2>${esc(TEAM_NAME)}<br>コーチ共有</h2>
+      <p class="muted">合言葉を入力してください</p>
+      <form id="gf">
+        <input id="pw" type="password" autocomplete="current-password" placeholder="合言葉" required>
+        <div class="err" id="gerr">${esc(msg)}</div>
+        <button class="pri" style="width:100%">入る</button>
+      </form>
+    </div>`;
+  $("#gf").onsubmit = async e => {
+    e.preventDefault();
+    $("#gerr").textContent = "確認中…";
+    try {
+      await signInWithEmailAndPassword(auth, SHARED_EMAIL, $("#pw").value);
+    } catch (err) {
+      $("#gerr").textContent = "合言葉が違うか、設定が正しくありません";
+    }
+  };
+}
+
+onAuthStateChanged(auth, user => {
+  unsubs.forEach(u => u()); unsubs = [];
+  if (!user) { renderGate(); return; }
+  unsubs.push(onSnapshot(collection(db, "events"), s => { events = s.docs.map(d => ({id: d.id, ...d.data()})); render(); }));
+  if (!myName) askName();
+  render();
+});
+
+/* ---------- 画面 ---------- */
+function render() {
+  if (!auth.currentUser) return;
+  const body = tab === "team" ? viewTeam() : tab === "coach" ? viewCoach() : viewPlan();
+  $("#app").innerHTML = `
+    <header><h1>${esc(TEAM_NAME)} コーチ共有</h1>
+      <small data-a="menu">${esc(myName || "名前を設定")} ▾</small></header>
+    <nav>
+      <button data-a="tab" data-v="team" class="${tab==="team"?"on":""}">チーム予定</button>
+      <button data-a="tab" data-v="coach" class="${tab==="coach"?"on":""}">コーチ予定</button>
+      <button data-a="tab" data-v="plan" class="${tab==="plan"?"on":""}">練習予定</button>
+    </nav>
+    <main>${body}</main>`;
+}
+
+function evSort(a, b) { return (a.date + (a.start||"")).localeCompare(b.date + (b.start||"")); }
+
+function viewTeam() {
+  const y = cur.getFullYear(), m = cur.getMonth();
+  const first = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const teamEv = events;
+  let cells = WD.map(w => `<div class="h">${w}</div>`).join("");
+  for (let i = 0; i < first; i++) cells += `<div class="d out"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const ds = `${y}-${pad(m+1)}-${pad(d)}`;
+    const dow = new Date(y, m, d).getDay();
+    const evs = teamEv.filter(e => e.date === ds).sort(evSort);
+    cells += `<div class="d ${ds===today?"today":""} ${ds===sel?"sel":""} ${dow===0?"sun":""} ${dow===6?"sat":""}" data-a="day" data-v="${ds}">
+      <span class="n">${d}</span>${evs.slice(0,3).map(e => `<span class="tag t${e.type}">${esc(e.type)}</span>`).join("")}${evs.length>3?`<span class="muted">+${evs.length-3}</span>`:""}</div>`;
+  }
+  const dayEv = teamEv.filter(e => e.date === sel).sort(evSort);
+  return `
+    <div class="row" style="margin-bottom:8px">
+      <button class="sec" data-a="prev">‹</button><b>${y}年${m+1}月</b><button class="sec" data-a="next">›</button>
+    </div>
+    <div class="cal">${cells}</div>
+    <div class="row" style="margin:14px 0 8px"><b>${fmt(sel)} の予定</b>
+      <span class="row" style="gap:6px"><button class="sec" data-a="impDlg">一括入力</button>
+        <button class="pri" data-a="addEvent" data-v="${sel}">＋ 予定を追加</button></span></div>
+    ${dayEv.length ? dayEv.map(eventCard).join("") : `<div class="card muted">予定はありません</div>`}`;
+}
+
+function eventCard(e) {
+  const t = [e.start, e.end].filter(Boolean).join("〜");
+  return `<div class="card">
+    <div class="row"><span class="pill t${e.type}">${esc(e.type)}</span>
+      <span>${fmt(e.date)} ${esc(t)}</span></div>
+    <div style="margin:6px 0">${evBody(e)}</div>
+    <div class="sum">${sumLine(e)}</div>
+    <div class="row" style="justify-content:flex-start">
+      <button class="sec" data-a="editEvent" data-v="${e.id}">編集</button>
+      <button class="sec" data-a="copyEvent" data-v="${e.id}">コピー</button>
+      ${e.type === "練習" ? `<button class="sec" data-a="goPlan" data-v="${e.id}">時間割</button>` : ""}
+      <button class="line" data-a="lineEvent" data-v="${e.id}">LINEで送る</button></div>
+  </div>`;
+}
+
+function viewCoach() {
+  const up = events.filter(e => e.date >= today).sort(evSort).slice(0, 30);
+  const names = new Set(); if (myName) names.add(myName);
+  events.forEach(e => Object.keys(e.att || {}).forEach(n => names.add(n)));
+  const cols = [...names];
+  const SYM = {"全日": "○", "午前": "前", "午後": "後", "未定": "△", "欠席": "×"};
+  const head = `<tr><th>予定</th><th class="cnt">午前</th><th class="cnt">午後</th>${cols.map(n => `<th class="${n === myName ? "me" : ""}">${esc(n)}</th>`).join("")}</tr>`;
+  const rows = up.map(e => {
+    const att = normAtt(e), c = counts(e);
+    const cells = cols.map(n => {
+      const a = att[n] || {s: "", n: ""};
+      return `<td class="cell st-${a.s || "none"} ${n === myName ? "me" : ""}" data-a="cell" data-id="${e.id}" data-n="${esc(n)}">${SYM[a.s] || "－"}${a.n ? "<sup>※</sup>" : ""}</td>`;
+    }).join("");
+    return `<tr><td class="ev" data-a="evDetail" data-id="${e.id}">${fmt(e.date)}<br>${esc(e.type)}${evSub(e) ? `<small>${esc(evSub(e))}</small>` : ""}</td><td class="cnt"><b>${c.am}</b></td><td class="cnt"><b>${c.pm}</b></td>${cells}</tr>`;
+  }).join("");
+  return `<div style="margin-bottom:6px"><b>出欠（今後の予定）</b></div>
+    <div class="muted" style="margin-bottom:8px">○ 全日 ／ 前 午前だけ ／ 後 午後だけ ／ △ 未定 ／ × 欠席 ／ ※ メモあり<br>左の「午前」「午後」は、その時間に来られる人数です。<br>予定名をタップすると詳細（場所・メモ・時間割）、自分の列のマスをタップすると出欠を入力できます。</div>
+    ${up.length ? `<div class="scroll"><table class="att">${head}${rows}</table></div>` : `<div class="card muted">今後の予定がありません</div>`}`;
+}
+
+/* ---------- ダイアログ ---------- */
+const dlg = $("#dlg");
+function openDlg(html, wide = false) { dlg.innerHTML = html; dlg.className = wide ? "wide" : ""; if (!dlg.open) dlg.showModal(); }
+function closeDlg() { dlg.close(); }
+
+function askName() {
+  openDlg(`<form id="nf"><b>あなたの名前</b><p class="muted">出欠の表に表示されます（名字やニックネームでOK）</p>
+    <input id="nm" value="${esc(myName)}" placeholder="例：山田" required>
+    <div class="row" style="margin-top:12px"><span></span><button class="pri">決定</button></div></form>`);
+  $("#nf").onsubmit = e => { e.preventDefault(); myName = $("#nm").value.trim(); localStorage.setItem("myName", myName); closeDlg(); render(); };
+}
+
+function eventForm(e = {}, type) {
+  const t = e.type || type || "練習";
+  openDlg(`<form id="ef"><b>${e.id ? "予定を編集" : "予定を追加"}</b>
+    <label>種類</label><select id="f-type">${TYPES.map(x => `<option ${x===t?"selected":""}>${x}</option>`).join("")}</select>
+    <label>日付</label><input id="f-date" type="date" value="${e.date || sel}" required>
+    <div class="row"><div style="flex:1"><label>開始</label><input id="f-start" type="time" value="${e.start || ""}"></div>
+      <div style="flex:1"><label>終了</label><input id="f-end" type="time" value="${e.end || ""}"></div></div>
+    <label>場所</label><input id="f-place" value="${esc(e.place)}">
+    <div id="f-vs-box" ${t === "試合" ? "" : "hidden"}><label>対戦相手・試合名</label><input id="f-vs" value="${esc(e.vs || (t === "試合" ? evSub(e) : ""))}" placeholder="例：練習試合 VS ○○チーム"></div>
+    <label>メモ（持ち物・集合など）</label><textarea id="f-memo">${esc(e.memo)}</textarea>
+    <div class="row" style="margin-top:12px">${e.id ? `<button type="button" class="del" id="f-del">削除</button>` : "<span></span>"}
+      <span><button type="button" class="sec" id="f-cancel">やめる</button> <button class="pri">保存</button></span></div></form>`);
+  $("#f-cancel").onclick = closeDlg;
+  $("#f-type").onchange = () => { $("#f-vs-box").hidden = $("#f-type").value !== "試合"; };
+  if (e.id) $("#f-del").onclick = async () => { if (confirm("この予定を削除しますか？")) { await deleteDoc(doc(db, "events", e.id)); closeDlg(); } };
+  $("#ef").onsubmit = async ev => {
+    ev.preventDefault();
+    const ty = $("#f-type").value;
+    const data = {type: ty, title: ty, vs: ty === "試合" ? $("#f-vs").value.trim() : "",
+      date: $("#f-date").value, start: $("#f-start").value, end: $("#f-end").value,
+      place: $("#f-place").value.trim(), memo: $("#f-memo").value.trim()};
+    if (e.id) await setDoc(doc(db, "events", e.id), data, {merge: true});
+    else await addDoc(collection(db, "events"), data);
+    sel = data.date; closeDlg();
+  };
+}
+
+function attDialog(id, name) {
+  const e = events.find(x => x.id === id); if (!e) return;
+  const a = normAtt(e)[name] || {s: "", n: ""};
+  const head = `<b>${fmt(e.date)} ${esc(e.type)}${evSub(e) ? " " + esc(evSub(e)) : ""}</b>`;
+  if (name !== myName) {
+    openDlg(`${head}<p><b>${esc(name)}</b>さん：${esc(a.s || "未回答")}</p>${a.n ? `<p class="muted">メモ：${esc(a.n)}</p>` : ""}
+      <div class="row"><span class="muted">他の人の出欠は変更できません</span><button class="sec" id="ad-c">閉じる</button></div>`);
+    $("#ad-c").onclick = closeDlg; return;
+  }
+  openDlg(`<form id="ad">${head}<p class="muted">${esc(name)}さんの出欠（押すとすぐ保存されます）</p>
+    <div class="opts">${STATS.map(v => `<button type="button" data-a="att" data-id="${id}" data-v="${v}" class="opt ${a.s === v ? "on" : ""}">${v}</button>`).join("")}</div>
+    <label>メモ（例：10時から参加／13時で帰ります）</label><input id="ad-n" value="${esc(a.n)}" maxlength="60">
+    <div class="row" style="margin-top:12px"><button type="button" class="sec" id="ad-c">閉じる</button><button class="pri">メモを保存</button></div></form>`);
+  $("#ad-c").onclick = closeDlg;
+  $("#ad").onsubmit = async ev => {
+    ev.preventDefault();
+    await setDoc(doc(db, "events", id), {att: {[name]: {n: $("#ad-n").value.trim()}}}, {merge: true});
+    closeDlg();
+  };
+}
+
+/* ---------- 予定の詳細（コーチ予定の予定名をタップ） ---------- */
+function evBody(e) {
+  return [evSub(e) ? `<b>${esc(evSub(e))}</b>` : "", e.place ? `📍 ${esc(e.place)}` : "",
+    e.memo ? `<span class="muted">${esc(e.memo).replace(/\n/g, "<br>")}</span>` : ""].filter(Boolean).join("<br>");
+}
+function evDetail(id) {
+  const e = events.find(x => x.id === id); if (!e) return;
+  const t = [e.start, e.end].filter(Boolean).join("〜");
+  const who = Object.entries(normAtt(e)).filter(([, a]) => a.s)
+    .map(([n, a]) => `<div><b>${esc(n)}</b> ${esc(a.s)}${a.n ? ` <span class="muted">（${esc(a.n)}）</span>` : ""}</div>`).join("");
+  openDlg(`<div class="row" style="justify-content:flex-start"><span class="pill t${e.type}">${esc(e.type)}</span><b>${fmt(e.date)} ${esc(t)}</b></div>
+    <div style="margin:10px 0">${evBody(e) || `<span class="muted">場所・メモは未入力です</span>`}</div>
+    ${planBlock(e)}<div class="sum">${sumLine(e)}</div>${who ? `<div class="whos">${who}</div>` : ""}
+    <div class="row" style="margin-top:12px;justify-content:flex-start">
+      <button class="sec" data-a="editEvent" data-v="${id}">編集</button>
+      <button class="sec" data-a="copyEvent" data-v="${id}">コピー</button>
+      ${e.type === "練習" ? `<button class="sec" data-a="goPlan" data-v="${id}">時間割</button>` : ""}
+      <button class="line" data-a="lineEvent" data-v="${id}">LINEで送る</button>
+      <button type="button" class="sec" id="ev-c">閉じる</button></div>`);
+  $("#ev-c").onclick = closeDlg;
+}
+
+/* ---------- 予定のコピー（日付を選んで複製） ---------- */
+let cp = null;
+function evKey(x) { return [x.date, x.type, x.start || "", x.end || "", x.place || "", x.vs || "", x.memo || ""].join("|"); }
+function copyDialog(id) {
+  const e = events.find(x => x.id === id); if (!e) return;
+  if (!cp || cp.id !== id) { const d = new Date(e.date + "T00:00:00"); cp = {id, y: d.getFullYear(), m: d.getMonth(), sel: new Set()}; }
+  const y = cp.y, m = cp.m;
+  const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  let cells = WD.map(w => `<div class="h">${w}</div>`).join("") + "<div></div>".repeat(first);
+  for (let d = 1; d <= days; d++) {
+    const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
+    cells += `<button type="button" class="mc ${cp.sel.has(ds) ? "on" : ""} ${ds === e.date ? "src" : ""}" data-a="cpDay" data-v="${ds}">${d}</button>`;
+  }
+  const t = [e.start, e.end].filter(Boolean).join("〜");
+  openDlg(`<b>予定をコピー</b>
+    <div class="card" style="margin:8px 0"><span class="pill t${e.type}">${esc(e.type)}</span> ${fmt(e.date)} ${esc(t)}<br>${evBody(e)}</div>
+    <p class="muted">コピー先の日付をタップして選びます（出欠はコピーされません。時間割はコピーされます）</p>
+    <div class="row" style="margin-bottom:6px"><button type="button" class="sec" data-a="cpPrev">‹</button><b>${y}年${m + 1}月</b><button type="button" class="sec" data-a="cpNext">›</button></div>
+    <div class="mini">${cells}</div>
+    <div class="row" style="margin-top:10px;justify-content:flex-start"><span class="muted">毎週同じ曜日に</span>
+      <select id="cp-weeks" style="width:auto"><option value="4">4</option><option value="8">8</option><option value="12">12</option></select><span class="muted">週分</span>
+      <button type="button" class="sec" data-a="cpWeekly">まとめて選ぶ</button></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="sec" id="cp-c">やめる</button>
+      <span><button type="button" class="sec" data-a="cpClear">選択を消す</button>
+      <button type="button" class="pri" data-a="cpGo" ${cp.sel.size ? "" : "disabled"}>${cp.sel.size}日分を登録</button></span></div>`, true);
+  $("#cp-c").onclick = closeDlg;
+}
+async function copyGo() {
+  const e = events.find(x => x.id === cp.id); if (!e) return;
+  const have = new Set(events.map(evKey));
+  const dates = [...cp.sel].sort();
+  const list = dates.map(ds => ({type: e.type, title: e.type, vs: e.vs || "", date: ds, start: e.start || "", end: e.end || "", place: e.place || "", memo: e.memo || "", ...(e.sched ? {sched: e.sched} : {})}))
+    .filter(d => !have.has(evKey(d)));
+  await Promise.all(list.map(d => addDoc(collection(db, "events"), d)));
+  closeDlg(); cp = null;
+  if (dates.length) { const d = new Date(dates[0] + "T00:00:00"); cur = new Date(d.getFullYear(), d.getMonth(), 1); sel = dates[0]; tab = "team"; }
+  render();
+}
+
+/* ---------- 一括入力（Excelの貼り付け・CSVファイル） ---------- */
+const SAMPLE = ["日付\t種類\t開始\t終了\t場所\t対戦相手\tメモ",
+  "12/5\t練習\t9:00\t12:00\t市民グラウンド\t\t飲み物持参",
+  "12/12\t試合\t8:30\t14:00\t北小学校\t練習試合 VS 北小\t集合8:00"].join("\n");
+const KEYS = {date: ["日付", "日にち", "日", "date"], type: ["種類", "区分", "種別", "type"], start: ["開始", "開始時間", "開始時刻", "start"],
+  end: ["終了", "終了時間", "終了時刻", "end"], place: ["場所", "会場", "place"], vs: ["対戦相手", "対戦", "相手", "試合名", "vs"],
+  memo: ["メモ", "備考", "内容", "練習内容", "memo"]};
+let imp = [];
+
+function parseTable(text) {
+  text = text.replace(/\r\n?/g, "\n").replace(/^﻿/, "");
+  const delim = text.includes("\t") ? "\t" : ",";
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"' && cell === "") q = true;
+    else if (c === delim) { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  row.push(cell); rows.push(row);
+  return rows.filter(r => r.some(x => x.trim() !== ""));
+}
+function normDate(s) {
+  s = String(s || "").normalize("NFKC").trim().replace(/[（(].*?[）)]/g, "").replace(/[年月\/.]/g, "-").replace(/日/g, "").replace(/[^\d-]/g, "");
+  const p = s.split("-").filter(Boolean).map(Number);
+  let y, m, d;
+  if (p.length === 3) [y, m, d] = p;
+  else if (p.length === 2) {
+    [m, d] = p; const now = new Date(); y = now.getFullYear();
+    if (new Date(y, m - 1, d).getTime() < now.getTime() - 180 * 864e5) y++;
+  } else return null;
+  if (y < 100) y += 2000;
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d ? ymd(dt) : null;
+}
+function normTime(s) {
+  s = String(s || "").normalize("NFKC").trim().replace(/時/, ":").replace(/分/, "");
+  if (!s) return "";
+  const m = s.match(/^(\d{1,2}):?(\d{2})?(?::\d{2})?$/);
+  if (!m) return null;
+  const h = Number(m[1]), mi = Number(m[2] || 0);
+  return h > 23 || mi > 59 ? null : `${pad(h)}:${pad(mi)}`;
+}
+function normType(s) {
+  s = String(s || "").trim();
+  if (!s) return {type: "練習"};
+  if (s.includes("試合")) return {type: "試合", hint: s === "試合" ? "" : s};
+  if (s.includes("練習")) return {type: "練習"};
+  return {type: "その他", memoHint: s};
+}
+function parseEvents(text) {
+  const rows = parseTable(text); if (!rows.length) return [];
+  const map = {};
+  rows[0].forEach((h, i) => { const k = Object.keys(KEYS).find(k => KEYS[k].includes(h.normalize("NFKC").trim().toLowerCase())); if (k && map[k] === undefined) map[k] = i; });
+  let body = rows, cols = map;
+  if (Object.keys(map).length >= 2) body = rows.slice(1); else cols = {date: 0, type: 1, start: 2, end: 3, place: 4, vs: 5, memo: 6};
+  return body.map(r => {
+    const g = k => (cols[k] === undefined ? "" : (r[cols[k]] || "")).trim();
+    const errs = [];
+    const date = normDate(g("date")); if (!date) errs.push("日付が読めません");
+    const ty = normType(g("type"));
+    let st = g("start"), en = g("end");
+    if (st && !en) { const mm = st.split(/\s*[-〜~～ー]\s*/); if (mm.length === 2) { st = mm[0]; en = mm[1]; } }
+    const start = normTime(st), end = normTime(en);
+    if (start === null) errs.push("開始時間が読めません");
+    if (end === null) errs.push("終了時間が読めません");
+    let vs = g("vs");
+    if (ty.type === "試合" && ty.hint) vs = vs ? (/vs|ＶＳ|対/i.test(vs) ? vs : `${ty.hint} VS ${vs}`) : ty.hint;
+    let memo = g("memo"); if (ty.memoHint) memo = ty.memoHint + (memo ? "\n" + memo : "");
+    return {date, type: ty.type, start: start || "", end: end || "", place: g("place"), vs: ty.type === "試合" ? vs : "", memo, errs};
+  });
+}
+function importDialog() {
+  openDlg(`<b>予定の一括入力</b>
+    <p class="muted">Excelの表を範囲選択してコピーし、下の枠に貼り付けます。CSVファイルを選ぶこともできます。</p>
+    <p class="muted">列の順番：日付／種類／開始／終了／場所／対戦相手／メモ<br>（1行目に見出しがあってもOK。日付は 12/5 や 2026/12/5 の形で読めます）</p>
+    <div class="row" style="justify-content:flex-start;margin-bottom:6px"><button type="button" class="sec" data-a="impSample">見本を入れる</button>
+      <label class="filebtn">CSVファイルを選ぶ<input id="im-file" type="file" accept=".csv,.tsv,.txt,text/csv" hidden></label></div>
+    <textarea id="im-text" style="min-height:110px" placeholder="ここに貼り付け"></textarea>
+    <div id="im-prev"></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="sec" id="im-c">閉じる</button></div>`, true);
+  $("#im-c").onclick = closeDlg;
+  $("#im-text").oninput = impPreview;
+  $("#im-file").onchange = async () => {
+    const f = $("#im-file").files[0]; if (!f) return;
+    const buf = await f.arrayBuffer();
+    let txt;
+    try { txt = new TextDecoder("utf-8", {fatal: true}).decode(buf); } catch (err) { txt = new TextDecoder("shift_jis").decode(buf); }
+    $("#im-text").value = txt; impPreview();
+  };
+}
+function impPreview() {
+  const have = new Set(events.map(evKey)), seen = new Set();
+  imp = parseEvents($("#im-text").value).map(d => {
+    const k = evKey(d); let st = "ok";
+    if (d.errs.length) st = "err"; else if (have.has(k) || seen.has(k)) st = "dup";
+    seen.add(k); return {...d, st};
+  });
+  const ok = imp.filter(d => d.st === "ok").length;
+  const rows = imp.map(d => `<tr class="${d.st}"><td>${d.date ? fmt(d.date) : "？"}</td><td>${esc(d.type)}</td><td>${esc([d.start, d.end].filter(Boolean).join("〜"))}</td><td>${esc(d.place)}</td>
+    <td>${esc(d.vs || d.memo)}</td><td>${d.st === "ok" ? "✓" : d.st === "dup" ? "登録済み" : esc(d.errs.join("・"))}</td></tr>`).join("");
+  $("#im-prev").innerHTML = imp.length ? `<div class="scroll" style="max-height:34vh;overflow:auto"><table class="att imp">
+      <tr><th>日付</th><th>種類</th><th>時間</th><th>場所</th><th>対戦・メモ</th><th>確認</th></tr>${rows}</table></div>
+    <div class="row" style="margin-top:10px"><span class="muted">登録できる予定：<b>${ok}件</b>／全${imp.length}行</span>
+      <button type="button" class="pri" data-a="impGo" ${ok ? "" : "disabled"}>${ok}件を登録</button></div>` : "";
+}
+async function impGo() {
+  const list = imp.filter(d => d.st === "ok"); if (!list.length) return;
+  await Promise.all(list.map(d => addDoc(collection(db, "events"), {type: d.type, title: d.type, vs: d.vs, date: d.date, start: d.start, end: d.end, place: d.place, memo: d.memo})));
+  const skipped = imp.length - list.length;
+  const first = list.map(d => d.date).sort()[0];
+  const dd = new Date(first + "T00:00:00"); cur = new Date(dd.getFullYear(), dd.getMonth(), 1); sel = first; tab = "team";
+  openDlg(`<b>${list.length}件の予定を登録しました</b>${skipped ? `<p class="muted">登録しなかった行：${skipped}件（読めない行・登録済みの行）</p>` : ""}
+    <div class="row" style="margin-top:12px"><span></span><button type="button" class="pri" id="im-ok">OK</button></div>`);
+  $("#im-ok").onclick = closeDlg;
+  render();
+}
+
+/* ---------- 練習予定（30分刻みの時間割・3か所） ---------- */
+const COLK = ["a", "b", "c"], COLNAMES = ["A班", "B班", "C班"], STEP = 15;
+const PRESETS = [
+  ["準備", ["アップ", "ストレッチ", "ランニング", "キャッチボール"]],
+  ["守備", ["ゴロ捕球", "フライ捕球", "ノック", "連係プレー", "中継プレー"]],
+  ["打撃", ["フリー打撃", "ティー打撃", "トス打撃", "バント"]],
+  ["走塁・投球", ["走塁", "けん制走塁", "盗塁", "投球練習"]],
+  ["その他", ["試合形式", "休憩", "整理体操", "ミーティング"]]
+];
+let planId = null, lastSpan = 4, pdlg = null;
+const hhmm = m => `${Math.floor(m / 60)}:${pad(m % 60)}`;
+const skey = m => `${pad(Math.floor(m / 60))}${pad(m % 60)}`;
+function toMin(s) { if (!s) return null; const [h, m] = String(s).split(":").map(Number); return Number.isNaN(h) ? null : h * 60 + (m || 0); }
+function slotsOf(e) {
+  const s = toMin(e.start), en = toMin(e.end);
+  if (s === null || en === null || en <= s) return [];
+  const out = []; for (let m = s; m < en && out.length < 56; m += STEP) out.push(m); return out;
+}
+/* その時間に来られるコーチの人数（午前＝12時前、午後＝12時以降。全日はどちらにも入る） */
+function headAt(e, m) {
+  return Object.values(normAtt(e)).filter(a => a.s === "全日" || (a.s === "午前" && m < 720) || (a.s === "午後" && m >= 720)).length;
+}
+function cellVal(e, m, k) { return ((e.sched || {})[skey(m)] || {})[k] || ""; }
+function planEvents() {
+  const from = new Date(); from.setDate(from.getDate() - 14);
+  return events.filter(e => e.type === "練習" && e.date >= ymd(from)).sort(evSort);
+}
+function menuStats() {
+  const cnt = {}, preset = new Set(PRESETS.flatMap(g => g[1]));
+  events.forEach(e => Object.values(e.sched || {}).forEach(row => Object.values(row).forEach(v => { if (v && !preset.has(v)) cnt[v] = (cnt[v] || 0) + 1; })));
+  return Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([v]) => v).slice(0, 8);
+}
+function planLines(e) {
+  const slots = slotsOf(e), names = COLNAMES, endMin = toMin(e.end);
+  const rows = slots.map(m => COLK.map(k => cellVal(e, m, k)));
+  const out = []; let i = 0;
+  while (i < rows.length) {
+    let j = i + 1; while (j < rows.length && rows[j].join("|") === rows[i].join("|")) j++;
+    const r = rows[i];
+    if (r.some(Boolean)) {
+      const body = r[0] && r[0] === r[1] && r[1] === r[2] ? `全員：${r[0]}` : r.map((v, c) => v ? `${names[c]}：${v}` : "").filter(Boolean).join(" ／ ");
+      out.push(`${hhmm(slots[i])}〜${hhmm(Math.min(slots[i] + STEP * (j - i), endMin))} ${body}`);
+    }
+    i = j;
+  }
+  return out;
+}
+function planBlock(e) {
+  if (e.type !== "練習") return "";
+  const lines = planLines(e);
+  return lines.length ? `<div class="grp">時間割</div><div style="font-size:13px;white-space:pre-wrap;margin-bottom:6px">${esc(lines.join("\n"))}</div>` : "";
+}
+function planText(e) {
+  const t = [e.start, e.end].filter(Boolean).join("〜"), lines = planLines(e);
+  return `【練習予定】${fmt(e.date)} ${t}` + (e.place ? `\n場所：${e.place}` : "") + (lines.length ? "\n" + lines.join("\n") : "\n（時間割は未入力）") + (e.memo ? `\n${e.memo}` : "");
+}
+
+function viewPlan() {
+  const list = planEvents();
+  if (!list.length) return `<div class="card muted">練習の予定がありません。チーム予定で種類を「練習」にして、開始・終了の時間を入れて追加してください。</div>
+    <button class="pri" data-a="addEvent" data-v="${today}">＋ 予定を追加</button>`;
+  let e = list.find(x => x.id === planId);
+  if (!e) { e = list.find(x => x.date >= today) || list[list.length - 1]; planId = e.id; }
+  const chips = list.map(x => `<button data-a="planSel" data-v="${x.id}" class="${x.id === e.id ? "on" : ""}">${fmt(x.date)}<br><small>${esc([x.start, x.end].filter(Boolean).join("〜")) || "時間未設定"}</small></button>`).join("");
+  const t = [e.start, e.end].filter(Boolean).join("〜");
+  const slots = slotsOf(e), names = COLNAMES;
+  let table;
+  if (!slots.length) table = `<div class="card muted">開始と終了の時間を入れると、15分ごとの時間割が作れます。<br><button class="sec" style="margin-top:8px" data-a="editEvent" data-v="${e.id}">時間を入れる（編集）</button></div>`;
+  else {
+    const runs = COLK.map(k => {
+      const r = []; let i = 0;
+      while (i < slots.length) {
+        const v = cellVal(e, slots[i], k); let n = 1;
+        if (v) while (i + n < slots.length && cellVal(e, slots[i + n], k) === v) n++;
+        r.push({i, n, v}); i += n;
+      }
+      return r;
+    });
+    const heads = slots.map(m => headAt(e, m)), maybe = counts(e).maybe, hruns = [];
+    for (let i = 0; i < slots.length;) { let n = 1; while (i + n < slots.length && heads[i + n] === heads[i]) n++; hruns.push({i, n, c: heads[i]}); i += n; }
+    const hcCell = i => {
+      const r = hruns.find(x => x.i === i); if (!r) return "";
+      const rng = `${hhmm(slots[r.i])}〜${hhmm(Math.min(slots[r.i] + STEP * r.n, toMin(e.end)))}`;
+      return r.n >= 3
+        ? `<td class="hc" rowspan="${r.n}"><small>${rng}</small><b>${r.c}人</b>${maybe ? `<small>未定${maybe}人</small>` : ""}</td>`
+        : `<td class="hc" rowspan="${r.n}"><b>${r.c}人</b></td>`;
+    };
+    const rows = slots.map((m, i) => `<tr>${hcCell(i)}<td class="tm">${hhmm(m)}</td>${COLK.map((k, ci) => {
+      const r = runs[ci].find(x => x.i === i);
+      if (!r) return "";
+      if (!r.v) return `<td class="blank" data-a="pcell" data-i="${i}" data-c="${ci}">＋</td>`;
+      return `<td class="blk k${ci}${r.n === 1 ? " one" : ""}" rowspan="${r.n}" data-a="pcell" data-i="${i}" data-c="${ci}">${esc(r.v)}<small>${r.n * STEP}分</small></td>`;
+    }).join("")}</tr>`).join("");
+    table = `<div class="scroll"><table class="tt"><tr><th class="hc">コーチ</th><th class="tm"></th>${names.map(n => `<th>${esc(n)}</th>`).join("")}</tr>${rows}</table></div>`;
+  }
+  return `<div class="plans">${chips}</div>
+    <div class="card"><div class="row" style="justify-content:flex-start"><span class="pill t練習">練習</span><b>${fmt(e.date)} ${esc(t)}</b></div>
+      <div style="margin-top:6px">${evBody(e) || `<span class="muted">場所・メモは未入力です</span>`}</div></div>
+    <div class="muted" style="margin-bottom:6px">マスをタップしてメニューを入れます。15分ごと、A班・B班・C班で別々のメニューにできます。<br>左端は、その時間に来られるコーチの人数です（コーチ予定の出欠から数えます。午前＝12時前、午後＝12時以降。メモに書いた時間は数えません）。</div>
+    ${table}
+    ${slots.length ? `<div class="row" style="margin-top:10px;justify-content:flex-start">
+      <button class="sec" data-a="pCopy">他の日の時間割をコピー</button>
+      <button class="line" data-a="pLine">LINEで送る</button></div>` : ""}`;
+}
+
+function pcellDialog(id, i, ci) {
+  const e = events.find(x => x.id === id); if (!e) return;
+  const slots = slotsOf(e); if (slots[i] === undefined) return;
+  const k = COLK[ci], names = COLNAMES, v = cellVal(e, slots[i], k);
+  let st = i, n = 1;
+  if (v) { while (st > 0 && cellVal(e, slots[st - 1], k) === v) st--; while (st + n < slots.length && cellVal(e, slots[st + n], k) === v) n++; }
+  const maxSpan = slots.length - st, span = Math.min(v ? n : lastSpan, maxSpan);
+  pdlg = {id, st, ci, n: v ? n : 0};
+  const opts = Array.from({length: maxSpan}, (_, j) => `<option value="${j + 1}" ${j + 1 === span ? "selected" : ""}>${(j + 1) * STEP}分</option>`).join("");
+  const recent = menuStats();
+  const chip = (x, cls) => `<button type="button" class="chipb ${cls}" data-a="pPick" data-v="${esc(x)}">${esc(x)}</button>`;
+  openDlg(`<b>${esc(names[ci])}　${hhmm(slots[st])}〜</b>
+    <div class="row" style="justify-content:flex-start;margin-top:8px"><span class="muted">長さ</span>
+      <select id="p-span" style="width:auto">${opts}</select>
+      <label style="display:flex;align-items:center;gap:6px;margin:0"><input id="p-all" type="checkbox" style="width:auto">3か所すべて同じ</label></div>
+    <p class="muted" style="margin:10px 0 0">メニューを選ぶと、すぐ入ります${v ? `（いまの内容：<b>${esc(v)}</b>）` : ""}</p>
+    ${recent.length ? `<div class="grp">よく使う</div><div class="chips2">${recent.map(x => chip(x, "recent")).join("")}</div>` : ""}
+    ${PRESETS.map(([g, ms]) => `${g ? `<div class="grp">${g}</div>` : ""}<div class="chips2">${ms.map(x => chip(x, "")).join("")}</div>`).join("")}
+    <div class="grp">自由に入力</div>
+    <form id="p-form" class="row" style="flex-wrap:nowrap;margin-top:4px"><input id="p-free" value="${esc(v)}" placeholder="例：二塁への送球（3年生）" maxlength="40"><button class="pri" style="white-space:nowrap">決定</button></form>
+    <div class="row" style="margin-top:12px">${v ? `<button type="button" class="del" data-a="pClear">消す</button>` : "<span></span>"}<button type="button" class="sec" id="p-c">やめる</button></div>`, true);
+  $("#p-c").onclick = closeDlg;
+  $("#p-form").onsubmit = ev => { ev.preventDefault(); pApply($("#p-free").value.trim()); };
+}
+async function pApply(text) {
+  if (!pdlg) return;
+  const e = events.find(x => x.id === pdlg.id); if (!e) return;
+  const slots = slotsOf(e), span = Number($("#p-span").value) || 1, all = $("#p-all").checked;
+  const want = new Map();
+  (all ? [0, 1, 2] : [pdlg.ci]).forEach(c => {
+    if (c === pdlg.ci) for (let j = 0; j < pdlg.n; j++) want.set(`${pdlg.st + j}|${c}`, "");
+    for (let j = 0; j < span && pdlg.st + j < slots.length; j++) want.set(`${pdlg.st + j}|${c}`, text);
+  });
+  const patch = {};
+  want.forEach((val, key) => {
+    const [idx, c] = key.split("|"), m = slots[Number(idx)], k = COLK[Number(c)];
+    if (cellVal(e, m, k) !== val) { const sk = skey(m); patch[sk] = patch[sk] || {}; patch[sk][k] = val; }
+  });
+  if (text) lastSpan = span;
+  closeDlg(); pdlg = null;
+  if (Object.keys(patch).length) await setDoc(doc(db, "events", e.id), {sched: patch}, {merge: true});
+}
+function pCopyDialog(id) {
+  const e = events.find(x => x.id === id); if (!e) return;
+  const src = events.filter(x => x.id !== id && x.type === "練習" && x.sched && Object.values(x.sched).some(r => Object.values(r).some(Boolean)))
+    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20);
+  openDlg(`<b>他の日の時間割をコピー</b>
+    <p class="muted">選んだ日の時間割を、${fmt(e.date)} に入れます。いまの内容は置き換わります。</p>
+    ${src.length ? `<div style="display:grid;gap:6px">${src.map(x => `<button type="button" class="sec" style="text-align:left" data-a="pCopyGo" data-v="${x.id}">${fmt(x.date)} ${esc([x.start, x.end].filter(Boolean).join("〜"))}　${esc(x.place || "")}</button>`).join("")}</div>` : `<div class="card muted">コピーできる時間割がまだありません</div>`}
+    <div class="row" style="margin-top:12px"><span></span><button type="button" class="sec" id="pc-c">やめる</button></div>`);
+  $("#pc-c").onclick = closeDlg;
+}
+async function pCopyGo(srcId) {
+  const e = events.find(x => x.id === planId), s = events.find(x => x.id === srcId); if (!e || !s) return;
+  const ts = slotsOf(e), ss = slotsOf(s), patch = {};
+  ts.forEach((m, i) => COLK.forEach(k => {
+    const val = i < ss.length ? cellVal(s, ss[i], k) : "";
+    if (cellVal(e, m, k) !== val) { const sk = skey(m); patch[sk] = patch[sk] || {}; patch[sk][k] = val; }
+  }));
+  closeDlg();
+  if (Object.keys(patch).length) await setDoc(doc(db, "events", e.id), {sched: patch}, {merge: true});
+}
+
+/* ---------- LINEで送る ---------- */
+function lineShare(text) {
+  window.open("https://line.me/R/share?text=" + encodeURIComponent(text), "_blank");
+}
+function eventText(e) {
+  const t = [e.start, e.end].filter(Boolean).join("〜");
+  return `【${e.type}】${fmt(e.date)} ${t}` + (evSub(e) ? `\n${evSub(e)}` : "") + (e.place ? `\n場所：${e.place}` : "") + (e.memo ? `\n${e.memo}` : "");
+}
+
+/* ---------- クリック処理 ---------- */
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-a]"); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (a === "tab") { tab = v; render(); }
+  else if (a === "prev") { cur.setMonth(cur.getMonth() - 1); render(); }
+  else if (a === "next") { cur.setMonth(cur.getMonth() + 1); render(); }
+  else if (a === "day") { sel = v; render(); }
+  else if (a === "addEvent") { sel = v; eventForm({date: v}, b.dataset.t); }
+  else if (a === "editEvent") eventForm(events.find(e => e.id === v));
+  else if (a === "lineEvent") lineShare(eventText(events.find(e => e.id === v)));
+  else if (a === "cell") attDialog(b.dataset.id, b.dataset.n)
+  else if (a === "evDetail") evDetail(b.dataset.id)
+  else if (a === "copyEvent") { cp = null; copyDialog(v); }
+  else if (a === "cpDay") { const src = events.find(e => e.id === cp.id); if (src && v !== src.date) { cp.sel.has(v) ? cp.sel.delete(v) : cp.sel.add(v); } copyDialog(cp.id); }
+  else if (a === "cpPrev" || a === "cpNext") { const d = new Date(cp.y, cp.m + (a === "cpNext" ? 1 : -1), 1); cp.y = d.getFullYear(); cp.m = d.getMonth(); copyDialog(cp.id); }
+  else if (a === "cpWeekly") {
+    const weeks = Number($("#cp-weeks").value) || 4, src = events.find(e => e.id === cp.id);
+    for (let k = 1; k <= weeks; k++) { const d = new Date(src.date + "T00:00:00"); d.setDate(d.getDate() + 7 * k); cp.sel.add(ymd(d)); }
+    copyDialog(cp.id);
+  }
+  else if (a === "cpClear") { cp.sel.clear(); copyDialog(cp.id); }
+  else if (a === "cpGo") await copyGo();
+  else if (a === "impDlg") importDialog();
+  else if (a === "impSample") { $("#im-text").value = SAMPLE; impPreview(); }
+  else if (a === "impGo") await impGo();
+  else if (a === "planSel") { planId = v; render(); }
+  else if (a === "goPlan") { closeDlg(); planId = v; tab = "plan"; render(); }
+  else if (a === "pcell") pcellDialog(planId, Number(b.dataset.i), Number(b.dataset.c));
+  else if (a === "pPick") await pApply(v);
+  else if (a === "pClear") await pApply("");
+  else if (a === "pCopy") pCopyDialog(planId);
+  else if (a === "pCopyGo") await pCopyGo(v);
+  else if (a === "pLine") lineShare(planText(events.find(e => e.id === planId)));
+  else if (a === "att") { if (!myName) return askName(); await setDoc(doc(db, "events", b.dataset.id), {att: {[myName]: {s: v}}}, {merge: true}); closeDlg(); }
+  else if (a === "menu") {
+    openDlg(`<b>メニュー</b><div style="display:grid;gap:10px;margin-top:12px">
+      <button class="sec" id="m-name">名前を変更（現在：${esc(myName || "未設定")}）</button>
+      <button class="sec" id="m-out">ログアウト</button>
+      <button class="sec" id="m-close">閉じる</button></div>`);
+    $("#m-name").onclick = askName;
+    $("#m-out").onclick = () => { closeDlg(); signOut(auth); };
+    $("#m-close").onclick = closeDlg;
+  }
+});
+</script>
+</body>
+</html>
